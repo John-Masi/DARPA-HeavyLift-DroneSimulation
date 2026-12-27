@@ -69,6 +69,17 @@
             </mesh>
           </geometry>
         </visual>
+        <sensor name="imu" type="imu">
+          <always_on>true</always_on>
+          <update_rate>1000</update_rate>
+          <noise type="gaussian">
+            <mean>0.0</mean>
+            <stddev>0.0002</stddev>
+            <bias_mean>0.00001</bias_mean>
+            <bias_stddev>0.00001</bias_stddev>
+          </noise>
+          <topic>/model/isogrid_beam_x2_v3/imu</topic>
+        </sensor>
       </link>
       <link name="collision_reference">
         <pose relative_to="collision_fixed">0 0 0 0 0 0</pose>
@@ -1324,7 +1335,7 @@
         <pose relative_to="payload_attach">0 0 0 0 0 0</pose>
         <inertial>
           <pose>0 0 0 0 0 0</pose>
-          <mass>0.001</mass>
+          <mass>99.71</mass>
           <inertia>
             <ixx>1e-05</ixx>
             <iyy>1e-05</iyy>
@@ -1947,7 +1958,7 @@
         <timeConstantUp>0.25</timeConstantUp>
         <timeConstantDown>0.35</timeConstantDown>
         <maxRotVelocity>300</maxRotVelocity>
-        <motorConstant>0.00139</motorConstant>
+        <motorConstant>0</motorConstant>
         <momentConstant>0.015</momentConstant>
         <commandSubTopic>command/motor_speed</commandSubTopic>
         <motorNumber>0</motorNumber>
@@ -1961,7 +1972,7 @@
         <timeConstantUp>0.25</timeConstantUp>
         <timeConstantDown>0.35</timeConstantDown>
         <maxRotVelocity>300</maxRotVelocity>
-        <motorConstant>0.00139</motorConstant>
+        <motorConstant>0</motorConstant>
         <momentConstant>0.015</momentConstant>
         <commandSubTopic>command/motor_speed</commandSubTopic>
         <motorNumber>1</motorNumber>
@@ -2147,7 +2158,13 @@
         <cmd_max>100</cmd_max>
         <cmd_min>-100</cmd_min>
       </plugin>
+      <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
+        <publish_model_pose>true</publish_model_pose>
+        <publish_link_pose>true</publish_link_pose>
+        <topic>/model/isogrid_beam_x2_v3/pose</topic>
+      </plugin>
     </model>
     <plugin filename="gz-sim-apply-link-wrench-system" name="gz::sim::systems::ApplyLinkWrench" />
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu" />
   </world>
 </sdf>

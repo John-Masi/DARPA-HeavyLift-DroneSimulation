@@ -11,6 +11,8 @@ import subprocess
 import sys
 import threading
 import time
+import matplotlib.pyplot as plt 
+import numpy as np
 from pathlib import Path
 
 
@@ -43,13 +45,23 @@ def build_bridge(source, binary):
 
 def main():
 
+    rotor_disk_area = 0.94 # m^2 
+    air_density = {"ohio":1.3,"houston":1.267}
+
+    wet_weight_tune = {"ki":25.0,"kp":450,"kd":800} # With payload and full fuel
+    dry_weight_tune = {"ki":25.0,"kp":450,"kd":800}
+
+    # NOTE: When changing payload weight / you must adjust thrust coeffeicent correctly and tune the PID gains correctly 
+    # TODO: Will add different Tune frames for dry and loaded weight
     ap = argparse.ArgumentParser(description="Closed-loop collective-pitch hover and attitude hold.")
     ap.add_argument("--altitude", type=float, default=3.05, help="target model-origin height in metres (10 ft)")
+    # Empty weight (without payload)
     ap.add_argument("--aircraft-mass-kg", type=float, default=24.95)
-    ap.add_argument("--payload-kg", type=float, default=0.0)
-    ap.add_argument("--thrust-coefficient", type=float, default=0.0020)
+    ap.add_argument("--payload-kg", type=float, default=99.71)
+    # How effective we generate thrust
+    ap.add_argument("--thrust-coefficient", type=float, default=0.0234)
     ap.add_argument("--max-rotor-speed", type=float, default=300.0)
-    ap.add_argument("--rotor-speed", type=float, default=260.0)
+    ap.add_argument("--rotor-speed", type=float, default=280.0)
     ap.add_argument("--nominal-blade-pitch", type=float, default=0.12)
     ap.add_argument("--swash-pitch-gain", type=float, default=8.0)
     ap.add_argument("--pose-topic", default="/model/isogrid_beam_x2_v3/pose")
@@ -57,15 +69,18 @@ def main():
     ap.add_argument("--ki",type=float, default=25.0,help="altitude error tuning")
     ap.add_argument("--motor-topic", default="/model/isogrid_beam_x2_v3/command/motor_speed")
     ap.add_argument("--world", default="isogrid_ground_test")
-    ap.add_argument("--kp", type=float, default=70.0, help="altitude proportional gain, N/m")
-    ap.add_argument("--kd", type=float, default=200.0, help="vertical damping gain, N/(m/s)")
-    ap.add_argument("--roll-kp", type=float, default=80.0)
-    ap.add_argument("--roll-kd", type=float, default=25.0)
+    ap.add_argument("--kp", type=float, default=150.0, help="altitude proportional gain, N/m")
+    ap.add_argument("--kd", type=float, default=350.0, help="vertical damping gain, N/(m/s)")
+    # TODO: Add I term for roll and pitch to have a complete PID Controller, and add yaw from gz on the imu in gazebo
+    ap.add_argument("--roll-kp", type=float, default=150.0)
+    ap.add_argument("--roll-kd", type=float, default=300.0)
     ap.add_argument("--pitch-kp", type=float, default=100.0)
-    ap.add_argument("--pitch-kd", type=float, default=30.0)
-    ap.add_argument("--max-attitude-torque", type=float, default=60.0)
+    ap.add_argument("--pitch-kd", type=float, default=400.0)
+    ap.add_argument("--max-attitude-torque", type=float, default=250.0)
+    # Swash tilt to torque 
     ap.add_argument("--swash-torque-gain", type=float, default=300.0)
     ap.add_argument("--rate", type=float, default=200.0, help="controller update rate in Hz")
+    ap.add_argument("--rho",type=float, default=air_density["houston"], help="Air Density kg/m^3")
     args = ap.parse_args()
 
     mass = args.aircraft_mass_kg + args.payload_kg
@@ -86,7 +101,7 @@ def main():
     # Rear Hub
     x_r = 0.470339 
     y_r = 0.0
-    z_r = 0.670
+    z_r = 0.670 
 
     wheel_base = x_r - x_f
     max_rotor_thrust = 0.5 * max_thrust
@@ -145,6 +160,7 @@ def main():
     integral = 0.0
     altitude_error = 0.0
     max_integral = 0.0
+    target_thrust = 0.0 
     print(f"Altitude {args.altitude:.2f} m; mass {mass:.2f} kg; pitch-based lift at {rotor_speed:.1f} rad/s.", flush=True)
     try:
         last_pose_time = None
@@ -182,9 +198,10 @@ def main():
             altitude_error = (args.altitude - z)
 
             # Integral clamping to prevent windup at start of hover
-            if abs(altitude_error) < 0.75 and args.ki > 0.0:
+            if (target_thrust < max_thrust or altitude_error < 0) and args.ki > 0.0:
                 integral += altitude_error * dt
-                max_integral = 40.0 / args.ki
+                max_integral = (max_thrust - (mass * 9.81)) / args.ki
+                max_integral = max(0.0,min(max_integral,(0.20 * mass * 9.81) / args.ki))
                 integral = max(-max_integral,min(max_integral,integral))
 
             # Main PID Term
@@ -197,9 +214,9 @@ def main():
                 blade_pitch = target_thrust * args.nominal_blade_pitch / (2.0 * args.thrust_coefficient * rotor_speed_actual**2)
             else:
                 blade_pitch = max_blade_pitch
-            blade_pitch = max(0.0, min(max_blade_pitch, blade_pitch))
-            collective = blade_pitch / args.swash_pitch_gain
-            applied_thrust = 2.0 * args.thrust_coefficient * rotor_speed_actual**2 * blade_pitch / args.nominal_blade_pitch
+            #blade_pitch = max(0.0, min(max_blade_pitch, blade_pitch))
+            #collective = blade_pitch / args.swash_pitch_gain
+            #applied_thrust = 2.0 * args.thrust_coefficient * rotor_speed_actual**2 * blade_pitch / args.nominal_blade_pitch
 
             roll_torque = max(-args.max_attitude_torque, min(args.max_attitude_torque, -args.roll_kp * roll - args.roll_kd * roll_rate))
             pitch_torque = max(-args.max_attitude_torque, min(args.max_attitude_torque, -args.pitch_kp * pitch - args.pitch_kd * pitch_rate))
@@ -220,13 +237,21 @@ def main():
             fx_front = 0.0
             fx_rear = 0.0
 
-            blade_pitch_r = fz_rear * args.nominal_blade_pitch / (args.thrust_coefficient * rotor_speed_actual**2)
-            blade_pitch_f = fz_front * args.nominal_blade_pitch / (args.thrust_coefficient * rotor_speed_actual**2)
+            blade_pitch_r = fz_rear * args.nominal_blade_pitch / (args.thrust_coefficient * args.rho * rotor_disk_area * rotor_speed_actual**2)
+            blade_pitch_f = fz_front * args.nominal_blade_pitch / (args.thrust_coefficient * args.rho * rotor_disk_area * rotor_speed_actual**2)
             blade_pitch_f = max(0.0,min(max_blade_pitch,blade_pitch_f))
             blade_pitch_r = max(0.0,min(max_blade_pitch,blade_pitch_r))
 
-            applied_fz_r = args.thrust_coefficient * rotor_speed_actual**2 * blade_pitch_r / args.nominal_blade_pitch
-            applied_fz_f = args.thrust_coefficient * rotor_speed_actual**2 * blade_pitch_f / args.nominal_blade_pitch
+
+            # TODO: Add air density args.thrust_coefficient * (density(rho) * A(area of rotor disk)) * rotor_speed_actual**2 * blade_pitch_i / args.nominal_blade_pitch
+            
+            # With air density 
+            applied_fz_r = args.thrust_coefficient * args.rho * rotor_disk_area * rotor_speed_actual**2 * blade_pitch_r / args.nominal_blade_pitch
+            applied_fz_f = args.thrust_coefficient * args.rho * rotor_disk_area * rotor_speed_actual**2 * blade_pitch_f / args.nominal_blade_pitch
+
+            # Without air density 
+            #applied_fz_r = args.thrust_coefficient * rotor_speed_actual**2 * blade_pitch_r / args.nominal_blade_pitch
+            #applied_fz_f = args.thrust_coefficient * rotor_speed_actual**2 * blade_pitch_f / args.nominal_blade_pitch
 
             roll_swash_f = max(-0.2, min(0.2, math.atan2(fy_front,max(1.0,fz_front))))
             roll_swash_r = max(-0.2, min(0.2, math.atan2(fy_rear,max(1.0,fz_rear))))
@@ -249,20 +274,27 @@ def main():
             tz_body = x_f * applied_fy_f + x_r * applied_fy_r
             #-------------------------------------------------------------
 
+
+            #------------------------------------------------------------------------------------------
             # Normal Forces 
             #force = rotate_body_vector((0.0, 0.0, applied_thrust), orientation)
             #torque = rotate_body_vector((roll_torque, pitch_torque, 0.0), orientation)
             #command = (rotor_speed, *force, *torque, collective, roll_swash, pitch_swash, blade_pitch)
+            #------------------------------------------------------------------------------------------
 
+
+            #------------------------------------------------------------------------------------------
             # Swash mixing forces
             force = rotate_body_vector((fx_body,fy_body,fz_body),orientation)
             torque = rotate_body_vector((tx_body,ty_body,tz_body),orientation)
             command = (rotor_speed, *force, *torque, collective, roll_swash, pitch_swash, blade_pitch)
             bridge.stdin.write(" ".join(f"{v:.8f}" for v in command) + "\n")
             bridge.stdin.flush()
+            #------------------------------------------------------------------------------------------
+
 
             if cycle_start - last_report >= 1.0:
-                print(f"z={z:5.2f} m vz={vz:+5.2f} m/s targetT={target_thrust:6.1f} N appliedT={applied_thrust:6.1f} N roll={math.degrees(roll):+5.1f} deg pitch={math.degrees(pitch):+5.1f} deg", flush=True)
+                print(f"z={z:5.2f} m vz={vz:+5.2f} m/s targetT={target_thrust:6.1f} N roll={math.degrees(roll):+5.1f} deg pitch={math.degrees(pitch):+5.1f} deg", flush=True)
                 last_report = cycle_start
             time.sleep(max(0.0, dt_nominal - (time.monotonic() - cycle_start)))
     except KeyboardInterrupt:

@@ -121,7 +121,7 @@ void OnImu(const gz::msgs::IMU &imu)
       wrenchMsg->mutable_force()->set_y(state.fy);
       wrenchMsg->mutable_force()->set_z(state.fz);
       wrenchMsg->mutable_torque()->set_x(state.tx);
-      wrenchMsg->mutable_torque()->set_y(state.ty);
+      wrenchMsg->mutable_torque()->set_y(state.ty); 
       wrenchMsg->mutable_torque()->set_z(state.tz);
     }
 
