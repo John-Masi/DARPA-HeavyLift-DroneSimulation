@@ -42,6 +42,7 @@ def build_bridge(source, binary):
 
 
 def main():
+
     ap = argparse.ArgumentParser(description="Closed-loop collective-pitch hover and attitude hold.")
     ap.add_argument("--altitude", type=float, default=3.05, help="target model-origin height in metres (10 ft)")
     ap.add_argument("--aircraft-mass-kg", type=float, default=24.95)
@@ -53,7 +54,7 @@ def main():
     ap.add_argument("--swash-pitch-gain", type=float, default=8.0)
     ap.add_argument("--pose-topic", default="/model/isogrid_beam_x2_v3/pose")
     ap.add_argument("--imu-topic", default="/model/isogrid_beam_x2_v3/imu")
-    ap.add_argument("--ki",type=float, default=150,help="altitude error tuning")
+    ap.add_argument("--ki",type=float, default=25.0,help="altitude error tuning")
     ap.add_argument("--motor-topic", default="/model/isogrid_beam_x2_v3/command/motor_speed")
     ap.add_argument("--world", default="isogrid_ground_test")
     ap.add_argument("--kp", type=float, default=70.0, help="altitude proportional gain, N/m")
@@ -77,6 +78,18 @@ def main():
         ap.error(f"configured rotor / swash cannot hover {mass:.2f} kg: max pitch-based thrust is {max_thrust:.1f} N")
     if mass * 9.81 > 0.88 * max_thrust:
         print("Warning: little collective-pitch headroom; altitude control may saturate.", file=sys.stderr)
+
+    x_f = -0.470339 
+    y_f = 0.0 
+    z_f = 0.575
+
+    # Rear Hub
+    x_r = 0.470339 
+    y_r = 0.0
+    z_r = 0.670
+
+    wheel_base = x_r - x_f
+    max_rotor_thrust = 0.5 * max_thrust
 
     folder = Path(__file__).resolve().parent
     source, binary = folder / "hover_bridge.cpp", folder / "hover_bridge"
@@ -134,6 +147,7 @@ def main():
     max_integral = 0.0
     print(f"Altitude {args.altitude:.2f} m; mass {mass:.2f} kg; pitch-based lift at {rotor_speed:.1f} rad/s.", flush=True)
     try:
+        last_pose_time = None
         while True:
             cycle_start = time.monotonic()
             with lock:
@@ -147,6 +161,7 @@ def main():
             if previous_z is None:
                 previous_z = z
                 last_pose_time = sample_time
+            # Low pass filter for vz 
             elif z != previous_z and sample_time > last_pose_time:
                 dt_pose = max(0.001, min(0.5, sample_time - last_pose_time))
                 alpha = dt_pose / (0.05 + dt_pose)
@@ -156,19 +171,26 @@ def main():
                 previous_z = z
                 last_pose_time = sample_time
 
-            previous_z, previous_time = z, cycle_start
+            #previous_z, previous_time = z, cycle_start
+            previous_time = cycle_start
 
             alpha_gyro = dt / (0.015 + dt)
             roll_rate = (1 - alpha_gyro) * roll_rate + (alpha_gyro * gyro_x)
             pitch_rate = (1 - alpha_gyro) * pitch_rate + (alpha_gyro * gyro_y)
 
+            # Integral term for PID 
             altitude_error = (args.altitude - z)
+
+            # Integral clamping to prevent windup at start of hover
             if abs(altitude_error) < 0.75 and args.ki > 0.0:
                 integral += altitude_error * dt
                 max_integral = 40.0 / args.ki
                 integral = max(-max_integral,min(max_integral,integral))
+
+            # Main PID Term
             target_thrust = mass * 9.81 + args.kp * altitude_error + args.ki * integral - args.kd * vz
             target_thrust = max(0.0, min(max_thrust, target_thrust))
+
             tau = 0.12 if rotor_speed > rotor_speed_actual else 0.35
             rotor_speed_actual += (rotor_speed - rotor_speed_actual) * (dt / (tau + dt))
             if rotor_speed_actual > 1.0:
@@ -181,10 +203,60 @@ def main():
 
             roll_torque = max(-args.max_attitude_torque, min(args.max_attitude_torque, -args.roll_kp * roll - args.roll_kd * roll_rate))
             pitch_torque = max(-args.max_attitude_torque, min(args.max_attitude_torque, -args.pitch_kp * pitch - args.pitch_kd * pitch_rate))
-            roll_swash = max(-0.2, min(0.2, roll_torque / args.swash_torque_gain))
-            pitch_swash = max(-0.2, min(0.2, pitch_torque / args.swash_torque_gain))
-            force = rotate_body_vector((0.0, 0.0, applied_thrust), orientation)
-            torque = rotate_body_vector((roll_torque, pitch_torque, 0.0), orientation)
+            #roll_swash = max(-0.2, min(0.2, roll_torque / args.swash_torque_gain))
+            #pitch_swash = max(-0.2, min(0.2, pitch_torque / args.swash_torque_gain))
+            yaw_torque = 0.0
+
+            #-------------------------------------------------------------
+            # Swash plate mixing 
+            fz_front = 0.5 * target_thrust + (pitch_torque / wheel_base)
+            fz_rear = 0.5 * target_thrust - (pitch_torque / wheel_base)
+            fz_front = max(0.0,min(max_rotor_thrust,fz_front))
+            fz_rear = max(0.0,min(max_rotor_thrust,fz_rear))
+
+            fy_front = (-roll_torque / (2.0 * z_f)) - (yaw_torque / wheel_base)
+            fy_rear = (-roll_torque / (2.0 * z_r)) + (yaw_torque / wheel_base)
+
+            fx_front = 0.0
+            fx_rear = 0.0
+
+            blade_pitch_r = fz_rear * args.nominal_blade_pitch / (args.thrust_coefficient * rotor_speed_actual**2)
+            blade_pitch_f = fz_front * args.nominal_blade_pitch / (args.thrust_coefficient * rotor_speed_actual**2)
+            blade_pitch_f = max(0.0,min(max_blade_pitch,blade_pitch_f))
+            blade_pitch_r = max(0.0,min(max_blade_pitch,blade_pitch_r))
+
+            applied_fz_r = args.thrust_coefficient * rotor_speed_actual**2 * blade_pitch_r / args.nominal_blade_pitch
+            applied_fz_f = args.thrust_coefficient * rotor_speed_actual**2 * blade_pitch_f / args.nominal_blade_pitch
+
+            roll_swash_f = max(-0.2, min(0.2, math.atan2(fy_front,max(1.0,fz_front))))
+            roll_swash_r = max(-0.2, min(0.2, math.atan2(fy_rear,max(1.0,fz_rear))))
+
+            # Swash mixing collective calculations
+            blade_pitch = 0.5 * (blade_pitch_f + blade_pitch_r)
+            collective = blade_pitch / args.swash_pitch_gain
+            roll_swash = 0.5 * (roll_swash_f + roll_swash_r)
+            pitch_swash = 0.0
+
+            applied_fy_r = applied_fz_r * math.tan(roll_swash_r)
+            applied_fy_f = applied_fz_f * math.tan(roll_swash_f)
+
+            fx_body = 0.0
+            fy_body = applied_fy_f + applied_fy_r
+            fz_body = applied_fz_f + applied_fz_r
+
+            tx_body = -z_f * applied_fy_f - z_r * applied_fy_r 
+            ty_body = -x_f * applied_fz_f - x_r * applied_fz_r
+            tz_body = x_f * applied_fy_f + x_r * applied_fy_r
+            #-------------------------------------------------------------
+
+            # Normal Forces 
+            #force = rotate_body_vector((0.0, 0.0, applied_thrust), orientation)
+            #torque = rotate_body_vector((roll_torque, pitch_torque, 0.0), orientation)
+            #command = (rotor_speed, *force, *torque, collective, roll_swash, pitch_swash, blade_pitch)
+
+            # Swash mixing forces
+            force = rotate_body_vector((fx_body,fy_body,fz_body),orientation)
+            torque = rotate_body_vector((tx_body,ty_body,tz_body),orientation)
             command = (rotor_speed, *force, *torque, collective, roll_swash, pitch_swash, blade_pitch)
             bridge.stdin.write(" ".join(f"{v:.8f}" for v in command) + "\n")
             bridge.stdin.flush()
