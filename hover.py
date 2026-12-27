@@ -43,7 +43,7 @@ def main():
     rotor_disk_area = 0.94 # m^2 
     air_density = {"ohio":1.3,"houston":1.267}
 
-    wet_weight_tune = {"ki":25.0,"kp":450,"kd":800} # With payload and full fuel
+    wet_weight_tune = {"ki":10.0,"kp":300.0,"kd":475} # With payload and full fuel
     dry_weight_tune = {"ki":25.0,"kp":450,"kd":800}
 
     # NOTE: When changing payload weight / you must adjust thrust coeffeicent correctly and tune the PID gains correctly 
@@ -61,11 +61,11 @@ def main():
     ap.add_argument("--swash-pitch-gain", type=float, default=8.0)
     ap.add_argument("--pose-topic", default="/model/isogrid_beam_x2_v3/pose")
     ap.add_argument("--imu-topic", default="/model/isogrid_beam_x2_v3/imu")
-    ap.add_argument("--ki",type=float, default=25.0,help="altitude error tuning")
+    ap.add_argument("--ki",type=float, default=10.0,help="altitude error tuning")
     ap.add_argument("--motor-topic", default="/model/isogrid_beam_x2_v3/command/motor_speed")
     ap.add_argument("--world", default="isogrid_ground_test")
-    ap.add_argument("--kp", type=float, default=150.0, help="altitude proportional gain, N/m")
-    ap.add_argument("--kd", type=float, default=350.0, help="vertical damping gain, N/(m/s)")
+    ap.add_argument("--kp", type=float, default=300.0, help="altitude proportional gain, N/m")
+    ap.add_argument("--kd", type=float, default=475.0, help="vertical damping gain, N/(m/s)")
     # TODO: Add I term for roll and pitch to have a complete PID Controller, and add yaw from gz on the imu in gazebo
     ap.add_argument("--roll-kp", type=float, default=150.0)
     ap.add_argument("--roll-kd", type=float, default=300.0)
@@ -123,7 +123,7 @@ def main():
                 values = [float(v) for v in line.split()]
             except ValueError:
                 continue
-            if len(values) == 9:
+            if len(values) == 11:
                 with lock:
                     state["sample"] = values
                     state["time"] = time.monotonic()
@@ -156,6 +156,10 @@ def main():
     altitude_error = 0.0
     max_integral = 0.0
     target_thrust = 0.0 
+    z_start = 0.01
+    #a_max
+    #v_max
+    #j_max 
     print(f"Altitude {args.altitude:.2f} m; mass {mass:.2f} kg; pitch-based lift at {rotor_speed:.1f} rad/s.", flush=True)
     try:
         last_pose_time = None
@@ -165,7 +169,7 @@ def main():
                 sample, sample_time = state["sample"], state["time"]
             if sample_time is None or cycle_start - sample_time > 1.0:
                 raise RuntimeError("pose / IMU updates stopped; controller lost feedback")
-            z, roll, pitch, gyro_x, gyro_y, qx, qy, qz, qw = sample
+            z,roll,pitch,yaw,gyro_x, gyro_y,gyro_z,qx, qy, qz, qw = sample
             orientation = (qx, qy, qz, qw)
             dt = dt_nominal if previous_time is None else max(0.005, min(0.5, cycle_start - previous_time))
 
@@ -188,6 +192,12 @@ def main():
             alpha_gyro = dt / (0.015 + dt)
             roll_rate = (1 - alpha_gyro) * roll_rate + (alpha_gyro * gyro_x)
             pitch_rate = (1 - alpha_gyro) * pitch_rate + (alpha_gyro * gyro_y)
+
+            #j_ref = +j_max 
+
+
+            # S curve for acceleration
+            #altitude_error = z_ref - z;
 
             # Integral term for PID 
             altitude_error = (args.altitude - z)

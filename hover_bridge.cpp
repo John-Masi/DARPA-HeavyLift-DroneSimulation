@@ -28,8 +28,10 @@ struct State
   double z{0};
   double roll{0};
   double pitch{0};
+  double yaw{0};
   double gyroX{0};
   double gyroY{0};
+  double gyroZ{0};
   double qx{0};
   double qy{0};
   double qz{0};
@@ -59,6 +61,10 @@ double Pitch(const gz::msgs::Quaternion &q)
   const double value = std::max(-1.0, std::min(1.0,
       2.0 * (q.w() * q.y() - q.z() * q.x())));
   return std::asin(value);
+}
+
+double Yaw(const gz::msgs::Quaternion &q) {
+  return std::atan2(2.0 * (q.w() * q.z() + q.x() * q.y()), 1.0 - 2.0 * (q.y() * q.y() + q.z() * q.z()));
 }
 
 void UpdatePose(const gz::msgs::Pose &pose)
@@ -101,8 +107,10 @@ void OnImu(const gz::msgs::IMU &imu)
     const auto &q = imu.orientation();
     state.roll = Roll(q);
     state.pitch = Pitch(q);
+    state.yaw = Yaw(q);
     state.gyroX = imu.angular_velocity().x();
     state.gyroY = imu.angular_velocity().y();
+    state.gyroZ = imu.angular_velocity().z();
     state.qx = q.x();
     state.qy = q.y();
     state.qz = q.z();
@@ -129,8 +137,8 @@ void OnImu(const gz::msgs::IMU &imu)
     {
       std::lock_guard<std::mutex> outputGuard(outputMutex);
       std::cout << std::setprecision(10) << state.z << ' ' << state.roll << ' '
-                << state.pitch << ' ' << state.gyroX << ' ' << state.gyroY << ' '
-                << state.qx << ' ' << state.qy << ' ' << state.qz << ' '
+                << state.pitch << ' ' << state.yaw << ' ' <<  state.gyroX << ' ' << state.gyroY << ' '
+                << state.gyroZ << ' ' << state.qx << ' ' << state.qy << ' ' << state.qz << ' '
                 << state.qw << std::endl;
     }
   }
