@@ -1,0 +1,2021 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="isogrid_beam_x2_v3">
+    <static>false</static>
+    <self_collide>false</self_collide>
+    <allow_auto_disable>false</allow_auto_disable>
+    <link name="base_link">
+      <pose>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>21.949</mass>
+        <inertia>
+          <ixx>5.23</ixx>
+          <iyy>7.0</iyy>
+          <izz>7.56</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="base_link_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/airframe_static_split.stl</uri>
+            <scale>0.001 0.001 0.001</scale>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <link name="collision_reference">
+      <pose relative_to="collision_fixed">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.05</mass>
+        <inertia>
+          <ixx>0.004</ixx>
+          <iyy>0.006</iyy>
+          <izz>0.006</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="collision_reference_collision0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/airframe_static_split.stl</uri>
+            <scale>0.001 0.001 0.001</scale>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="front_rotor">
+      <pose relative_to="front_rotor_spin">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.35</mass>
+        <inertia>
+          <ixx>0.012</ixx>
+          <iyy>0.012</iyy>
+          <izz>0.02</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="front_hub_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/front_hub.stl</uri>
+            <scale>.001 .001 .001</scale>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="front_hub_collision">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/front_hub.stl</uri>
+            <scale>.001 .001 .001</scale>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="rear_rotor">
+      <pose relative_to="rear_rotor_spin">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.35</mass>
+        <inertia>
+          <ixx>0.012</ixx>
+          <iyy>0.012</iyy>
+          <izz>0.02</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="rear_hub_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/rear_hub.stl</uri>
+            <scale>.001 .001 .001</scale>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="rear_hub_collision">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/rear_hub.stl</uri>
+            <scale>.001 .001 .001</scale>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="servo_1_case">
+      <pose relative_to="servo_1_mount">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.055</mass>
+        <inertia>
+          <ixx>4e-06</ixx>
+          <iyy>8e-06</iyy>
+          <izz>9e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_1_case_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.036 .025 .028</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.18 .19 .22 1</ambient>
+          <diffuse>.18 .19 .22 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_1_case_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.036 .025 .028</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.18 .19 .22 1</ambient>
+          <diffuse>.18 .19 .22 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="servo_1_horn">
+      <pose relative_to="servo_1_hinge">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.008</mass>
+        <inertia>
+          <ixx>1e-06</ixx>
+          <iyy>2e-06</iyy>
+          <izz>2e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_1_horn_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.055 .008 .006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.88 .62 .16 1</ambient>
+          <diffuse>.88 .62 .16 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_1_horn_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.055 .008 .006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.88 .62 .16 1</ambient>
+          <diffuse>.88 .62 .16 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="servo_1_pushrod">
+      <pose relative_to="servo_1_rod_fixed">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.012</mass>
+        <inertia>
+          <ixx>2.5e-05</ixx>
+          <iyy>2.5e-05</iyy>
+          <izz>1e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_1_pushrod_visual0">
+        <pose>0 0 .08 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>.003</radius>
+            <length>.16</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.72 .72 .74 1</ambient>
+          <diffuse>.72 .72 .74 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_1_pushrod_visual1">
+        <pose>0 0 .08 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>.003</radius>
+            <length>.16</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.72 .72 .74 1</ambient>
+          <diffuse>.72 .72 .74 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="servo_2_case">
+      <pose relative_to="servo_2_mount">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.055</mass>
+        <inertia>
+          <ixx>4e-06</ixx>
+          <iyy>8e-06</iyy>
+          <izz>9e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_2_case_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.036 .025 .028</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.18 .19 .22 1</ambient>
+          <diffuse>.18 .19 .22 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_2_case_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.036 .025 .028</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.18 .19 .22 1</ambient>
+          <diffuse>.18 .19 .22 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="servo_2_horn">
+      <pose relative_to="servo_2_hinge">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.008</mass>
+        <inertia>
+          <ixx>1e-06</ixx>
+          <iyy>2e-06</iyy>
+          <izz>2e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_2_horn_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.055 .008 .006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.88 .62 .16 1</ambient>
+          <diffuse>.88 .62 .16 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_2_horn_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.055 .008 .006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.88 .62 .16 1</ambient>
+          <diffuse>.88 .62 .16 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="servo_2_pushrod">
+      <pose relative_to="servo_2_rod_fixed">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.012</mass>
+        <inertia>
+          <ixx>2.5e-05</ixx>
+          <iyy>2.5e-05</iyy>
+          <izz>1e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_2_pushrod_visual0">
+        <pose>0 0 .08 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>.003</radius>
+            <length>.16</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.72 .72 .74 1</ambient>
+          <diffuse>.72 .72 .74 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_2_pushrod_visual1">
+        <pose>0 0 .08 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>.003</radius>
+            <length>.16</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.72 .72 .74 1</ambient>
+          <diffuse>.72 .72 .74 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="servo_3_case">
+      <pose relative_to="servo_3_mount">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.055</mass>
+        <inertia>
+          <ixx>4e-06</ixx>
+          <iyy>8e-06</iyy>
+          <izz>9e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_3_case_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.036 .025 .028</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.18 .19 .22 1</ambient>
+          <diffuse>.18 .19 .22 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_3_case_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.036 .025 .028</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.18 .19 .22 1</ambient>
+          <diffuse>.18 .19 .22 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="servo_3_horn">
+      <pose relative_to="servo_3_hinge">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.008</mass>
+        <inertia>
+          <ixx>1e-06</ixx>
+          <iyy>2e-06</iyy>
+          <izz>2e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_3_horn_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.055 .008 .006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.88 .62 .16 1</ambient>
+          <diffuse>.88 .62 .16 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_3_horn_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.055 .008 .006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.88 .62 .16 1</ambient>
+          <diffuse>.88 .62 .16 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="servo_3_pushrod">
+      <pose relative_to="servo_3_rod_fixed">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.012</mass>
+        <inertia>
+          <ixx>2.5e-05</ixx>
+          <iyy>2.5e-05</iyy>
+          <izz>1e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_3_pushrod_visual0">
+        <pose>0 0 .08 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>.003</radius>
+            <length>.16</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.72 .72 .74 1</ambient>
+          <diffuse>.72 .72 .74 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_3_pushrod_visual1">
+        <pose>0 0 .08 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>.003</radius>
+            <length>.16</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.72 .72 .74 1</ambient>
+          <diffuse>.72 .72 .74 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="servo_4_case">
+      <pose relative_to="servo_4_mount">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.055</mass>
+        <inertia>
+          <ixx>4e-06</ixx>
+          <iyy>8e-06</iyy>
+          <izz>9e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_4_case_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.036 .025 .028</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.18 .19 .22 1</ambient>
+          <diffuse>.18 .19 .22 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_4_case_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.036 .025 .028</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.18 .19 .22 1</ambient>
+          <diffuse>.18 .19 .22 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="servo_4_horn">
+      <pose relative_to="servo_4_hinge">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.008</mass>
+        <inertia>
+          <ixx>1e-06</ixx>
+          <iyy>2e-06</iyy>
+          <izz>2e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_4_horn_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.055 .008 .006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.88 .62 .16 1</ambient>
+          <diffuse>.88 .62 .16 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_4_horn_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.055 .008 .006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.88 .62 .16 1</ambient>
+          <diffuse>.88 .62 .16 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="servo_4_pushrod">
+      <pose relative_to="servo_4_rod_fixed">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.012</mass>
+        <inertia>
+          <ixx>2.5e-05</ixx>
+          <iyy>2.5e-05</iyy>
+          <izz>1e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_4_pushrod_visual0">
+        <pose>0 0 .08 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>.003</radius>
+            <length>.16</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.72 .72 .74 1</ambient>
+          <diffuse>.72 .72 .74 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_4_pushrod_visual1">
+        <pose>0 0 .08 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>.003</radius>
+            <length>.16</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.72 .72 .74 1</ambient>
+          <diffuse>.72 .72 .74 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="servo_5_case">
+      <pose relative_to="servo_5_mount">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.055</mass>
+        <inertia>
+          <ixx>4e-06</ixx>
+          <iyy>8e-06</iyy>
+          <izz>9e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_5_case_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.036 .025 .028</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.18 .19 .22 1</ambient>
+          <diffuse>.18 .19 .22 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_5_case_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.036 .025 .028</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.18 .19 .22 1</ambient>
+          <diffuse>.18 .19 .22 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="servo_5_horn">
+      <pose relative_to="servo_5_hinge">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.008</mass>
+        <inertia>
+          <ixx>1e-06</ixx>
+          <iyy>2e-06</iyy>
+          <izz>2e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_5_horn_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.055 .008 .006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.88 .62 .16 1</ambient>
+          <diffuse>.88 .62 .16 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_5_horn_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.055 .008 .006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.88 .62 .16 1</ambient>
+          <diffuse>.88 .62 .16 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="servo_5_pushrod">
+      <pose relative_to="servo_5_rod_fixed">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.012</mass>
+        <inertia>
+          <ixx>2.5e-05</ixx>
+          <iyy>2.5e-05</iyy>
+          <izz>1e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_5_pushrod_visual0">
+        <pose>0 0 .08 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>.003</radius>
+            <length>.16</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.72 .72 .74 1</ambient>
+          <diffuse>.72 .72 .74 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_5_pushrod_visual1">
+        <pose>0 0 .08 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>.003</radius>
+            <length>.16</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.72 .72 .74 1</ambient>
+          <diffuse>.72 .72 .74 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="servo_6_case">
+      <pose relative_to="servo_6_mount">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.055</mass>
+        <inertia>
+          <ixx>4e-06</ixx>
+          <iyy>8e-06</iyy>
+          <izz>9e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_6_case_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.036 .025 .028</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.18 .19 .22 1</ambient>
+          <diffuse>.18 .19 .22 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_6_case_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.036 .025 .028</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.18 .19 .22 1</ambient>
+          <diffuse>.18 .19 .22 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="servo_6_horn">
+      <pose relative_to="servo_6_hinge">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.008</mass>
+        <inertia>
+          <ixx>1e-06</ixx>
+          <iyy>2e-06</iyy>
+          <izz>2e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_6_horn_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.055 .008 .006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.88 .62 .16 1</ambient>
+          <diffuse>.88 .62 .16 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_6_horn_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.055 .008 .006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>.88 .62 .16 1</ambient>
+          <diffuse>.88 .62 .16 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="servo_6_pushrod">
+      <pose relative_to="servo_6_rod_fixed">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.012</mass>
+        <inertia>
+          <ixx>2.5e-05</ixx>
+          <iyy>2.5e-05</iyy>
+          <izz>1e-06</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="servo_6_pushrod_visual0">
+        <pose>0 0 .08 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>.003</radius>
+            <length>.16</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.72 .72 .74 1</ambient>
+          <diffuse>.72 .72 .74 1</diffuse>
+        </material>
+      </visual>
+      <visual name="servo_6_pushrod_visual1">
+        <pose>0 0 .08 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>.003</radius>
+            <length>.16</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.72 .72 .74 1</ambient>
+          <diffuse>.72 .72 .74 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="front_swash_lower">
+      <pose relative_to="front_swash_collective">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.1</mass>
+        <inertia>
+          <ixx>0.0004</ixx>
+          <iyy>0.0004</iyy>
+          <izz>0.0003</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="front_swash_lower_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.105</radius>
+            <length>0.012</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.66 .68 .70 1</ambient>
+          <diffuse>.66 .68 .70 1</diffuse>
+        </material>
+      </visual>
+      <visual name="front_swash_lower_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.105</radius>
+            <length>0.012</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.68 .72 .74 1</ambient>
+          <diffuse>.68 .72 .74 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="front_swash_tilt_x">
+      <pose relative_to="front_swash_roll">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.1</mass>
+        <inertia>
+          <ixx>0.0004</ixx>
+          <iyy>0.0004</iyy>
+          <izz>0.0003</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="front_swash_tilt_x_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.095</radius>
+            <length>0.01</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.85 .62 .18 1</ambient>
+          <diffuse>.85 .62 .18 1</diffuse>
+        </material>
+      </visual>
+      <visual name="front_swash_tilt_x_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.095</radius>
+            <length>0.01</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.86 .62 .18 1</ambient>
+          <diffuse>.86 .62 .18 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="front_swash_tilt_y">
+      <pose relative_to="front_swash_pitch">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.1</mass>
+        <inertia>
+          <ixx>0.0004</ixx>
+          <iyy>0.0004</iyy>
+          <izz>0.0003</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="front_swash_tilt_y_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.088</radius>
+            <length>0.01</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.82 .72 .25 1</ambient>
+          <diffuse>.82 .72 .25 1</diffuse>
+        </material>
+      </visual>
+      <visual name="front_swash_tilt_y_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.088</radius>
+            <length>0.01</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.83 .72 .25 1</ambient>
+          <diffuse>.83 .72 .25 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="front_swash_rotating">
+      <pose relative_to="front_swash_bearing">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.1</mass>
+        <inertia>
+          <ixx>0.0004</ixx>
+          <iyy>0.0004</iyy>
+          <izz>0.0003</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="front_swash_rotating_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.078</radius>
+            <length>0.008</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.92 .82 .3 1</ambient>
+          <diffuse>.92 .82 .3 1</diffuse>
+        </material>
+      </visual>
+      <visual name="front_swash_rotating_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.078</radius>
+            <length>0.008</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.92 .82 .3 1</ambient>
+          <diffuse>.92 .82 .3 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="rear_swash_lower">
+      <pose relative_to="rear_swash_collective">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.1</mass>
+        <inertia>
+          <ixx>0.0004</ixx>
+          <iyy>0.0004</iyy>
+          <izz>0.0003</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="rear_swash_lower_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.105</radius>
+            <length>0.012</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.66 .68 .70 1</ambient>
+          <diffuse>.66 .68 .70 1</diffuse>
+        </material>
+      </visual>
+      <visual name="rear_swash_lower_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.105</radius>
+            <length>0.012</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.68 .72 .74 1</ambient>
+          <diffuse>.68 .72 .74 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="rear_swash_tilt_x">
+      <pose relative_to="rear_swash_roll">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.1</mass>
+        <inertia>
+          <ixx>0.0004</ixx>
+          <iyy>0.0004</iyy>
+          <izz>0.0003</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="rear_swash_tilt_x_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.095</radius>
+            <length>0.01</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.85 .62 .18 1</ambient>
+          <diffuse>.85 .62 .18 1</diffuse>
+        </material>
+      </visual>
+      <visual name="rear_swash_tilt_x_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.095</radius>
+            <length>0.01</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.86 .62 .18 1</ambient>
+          <diffuse>.86 .62 .18 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="rear_swash_tilt_y">
+      <pose relative_to="rear_swash_pitch">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.1</mass>
+        <inertia>
+          <ixx>0.0004</ixx>
+          <iyy>0.0004</iyy>
+          <izz>0.0003</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="rear_swash_tilt_y_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.088</radius>
+            <length>0.01</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.82 .72 .25 1</ambient>
+          <diffuse>.82 .72 .25 1</diffuse>
+        </material>
+      </visual>
+      <visual name="rear_swash_tilt_y_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.088</radius>
+            <length>0.01</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.83 .72 .25 1</ambient>
+          <diffuse>.83 .72 .25 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="rear_swash_rotating">
+      <pose relative_to="rear_swash_bearing">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.1</mass>
+        <inertia>
+          <ixx>0.0004</ixx>
+          <iyy>0.0004</iyy>
+          <izz>0.0003</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="rear_swash_rotating_visual0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.078</radius>
+            <length>0.008</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.92 .82 .3 1</ambient>
+          <diffuse>.92 .82 .3 1</diffuse>
+        </material>
+      </visual>
+      <visual name="rear_swash_rotating_visual1">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.078</radius>
+            <length>0.008</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.92 .82 .3 1</ambient>
+          <diffuse>.92 .82 .3 1</diffuse>
+        </material>
+      </visual>
+    </link>
+    <link name="hook_servo">
+      <pose relative_to="payload_hook_servo">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.05</mass>
+        <inertia>
+          <ixx>0.0001</ixx>
+          <iyy>0.0001</iyy>
+          <izz>0.0001</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+    </link>
+    <link name="hook_latch">
+      <pose relative_to="payload_hook_latch">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.05</mass>
+        <inertia>
+          <ixx>0.0001</ixx>
+          <iyy>0.0001</iyy>
+          <izz>0.0001</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+    </link>
+    <link name="payload_visual">
+      <pose relative_to="payload_attach">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.001</mass>
+        <inertia>
+          <ixx>1e-05</ixx>
+          <iyy>1e-05</iyy>
+          <izz>1e-05</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <collision name="payload_contact_envelope">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>.10 .10 .10</size>
+          </box>
+        </geometry>
+      </collision>
+    </link>
+    <link name="front_feather_blade_1">
+      <pose relative_to="front_feather_blade_1_pitch">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.15</mass>
+        <inertia>
+          <ixx>0.005</ixx>
+          <iyy>0.02</iyy>
+          <izz>0.02</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="front_blade_1_visual">
+        <pose>-0.0637943532573223 0.11897596602877394 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/front_blade_1.stl</uri>
+            <scale>.001 .001 .001</scale>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="front_blade_1_collision">
+        <pose>-0.0637943532573223 0.11897596602877394 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/front_blade_1.stl</uri>
+            <scale>.001 .001 .001</scale>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="front_feather_blade_2">
+      <pose relative_to="front_feather_blade_2_pitch">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.15</mass>
+        <inertia>
+          <ixx>0.005</ixx>
+          <iyy>0.02</iyy>
+          <izz>0.02</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="front_blade_2_visual">
+        <pose>-0.07490399770547991 -0.11231380648761514 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/front_blade_2.stl</uri>
+            <scale>.001 .001 .001</scale>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="front_blade_2_collision">
+        <pose>-0.07490399770547991 -0.11231380648761514 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/front_blade_2.stl</uri>
+            <scale>.001 .001 .001</scale>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="front_feather_blade_3">
+      <pose relative_to="front_feather_blade_3_pitch">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.15</mass>
+        <inertia>
+          <ixx>0.005</ixx>
+          <iyy>0.02</iyy>
+          <izz>0.02</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="front_blade_3_visual">
+        <pose>0.13476237676970831 -0.008006360432754817 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/front_blade_3.stl</uri>
+            <scale>.001 .001 .001</scale>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="front_blade_3_collision">
+        <pose>0.13476237676970831 -0.008006360432754817 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/front_blade_3.stl</uri>
+            <scale>.001 .001 .001</scale>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="rear_feather_blade_1">
+      <pose relative_to="rear_feather_blade_1_pitch">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.15</mass>
+        <inertia>
+          <ixx>0.005</ixx>
+          <iyy>0.02</iyy>
+          <izz>0.02</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="rear_blade_1_visual">
+        <pose>0.06379435325732229 0.11897596602877397 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/rear_blade_1.stl</uri>
+            <scale>.001 .001 .001</scale>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="rear_blade_1_collision">
+        <pose>0.06379435325732229 0.11897596602877397 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/rear_blade_1.stl</uri>
+            <scale>.001 .001 .001</scale>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="rear_feather_blade_2">
+      <pose relative_to="rear_feather_blade_2_pitch">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.15</mass>
+        <inertia>
+          <ixx>0.005</ixx>
+          <iyy>0.02</iyy>
+          <izz>0.02</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="rear_blade_2_visual">
+        <pose>-0.13476237676970831 -0.008006360432754819 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/rear_blade_2.stl</uri>
+            <scale>.001 .001 .001</scale>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="rear_blade_2_collision">
+        <pose>-0.13476237676970831 -0.008006360432754819 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/rear_blade_2.stl</uri>
+            <scale>.001 .001 .001</scale>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <link name="rear_feather_blade_3">
+      <pose relative_to="rear_feather_blade_3_pitch">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.15</mass>
+        <inertia>
+          <ixx>0.005</ixx>
+          <iyy>0.02</iyy>
+          <izz>0.02</izz>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="rear_blade_3_visual">
+        <pose>0.07490399770547992 -0.11231380648761514 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/rear_blade_3.stl</uri>
+            <scale>.001 .001 .001</scale>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="rear_blade_3_collision">
+        <pose>0.07490399770547992 -0.11231380648761514 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/rear_blade_3.stl</uri>
+            <scale>.001 .001 .001</scale>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+    <joint name="collision_fixed" type="fixed">
+      <parent>base_link</parent>
+      <child>collision_reference</child>
+      <pose relative_to="base_link">0 0 0 0 0 0</pose>
+    </joint>
+    <joint name="front_rotor_spin" type="revolute">
+      <parent>base_link</parent>
+      <child>front_rotor</child>
+      <pose relative_to="base_link">-0.470339 0 0.575 0 0 0</pose>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <effort>100</effort>
+          <velocity>100</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="rear_rotor_spin" type="revolute">
+      <parent>base_link</parent>
+      <child>rear_rotor</child>
+      <pose relative_to="base_link">0.470339 0 0.670 0 0 0</pose>
+      <axis>
+        <xyz>0 0 -1</xyz>
+        <limit>
+          <effort>100</effort>
+          <velocity>100</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="servo_1_mount" type="fixed">
+      <parent>base_link</parent>
+      <child>servo_1_case</child>
+      <pose relative_to="base_link">-0.424339 0 0.456 0 0 0</pose>
+    </joint>
+    <joint name="servo_1_hinge" type="revolute">
+      <parent>servo_1_case</parent>
+      <child>servo_1_horn</child>
+      <pose relative_to="servo_1_case">0 0 0 0 0 0</pose>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.047</lower>
+          <upper>1.047</upper>
+          <effort>2</effort>
+          <velocity>6</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="servo_1_rod_fixed" type="fixed">
+      <parent>servo_1_horn</parent>
+      <child>servo_1_pushrod</child>
+      <pose relative_to="servo_1_horn">0 0 .025 0 0 0</pose>
+    </joint>
+    <joint name="servo_2_mount" type="fixed">
+      <parent>base_link</parent>
+      <child>servo_2_case</child>
+      <pose relative_to="base_link">-0.493339 0.039837 0.456 0 0 0</pose>
+    </joint>
+    <joint name="servo_2_hinge" type="revolute">
+      <parent>servo_2_case</parent>
+      <child>servo_2_horn</child>
+      <pose relative_to="servo_2_case">0 0 0 0 0 0</pose>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.047</lower>
+          <upper>1.047</upper>
+          <effort>2</effort>
+          <velocity>6</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="servo_2_rod_fixed" type="fixed">
+      <parent>servo_2_horn</parent>
+      <child>servo_2_pushrod</child>
+      <pose relative_to="servo_2_horn">0 0 .025 0 0 0</pose>
+    </joint>
+    <joint name="servo_3_mount" type="fixed">
+      <parent>base_link</parent>
+      <child>servo_3_case</child>
+      <pose relative_to="base_link">-0.493339 -0.039837 0.456 0 0 0</pose>
+    </joint>
+    <joint name="servo_3_hinge" type="revolute">
+      <parent>servo_3_case</parent>
+      <child>servo_3_horn</child>
+      <pose relative_to="servo_3_case">0 0 0 0 0 0</pose>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.047</lower>
+          <upper>1.047</upper>
+          <effort>2</effort>
+          <velocity>6</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="servo_3_rod_fixed" type="fixed">
+      <parent>servo_3_horn</parent>
+      <child>servo_3_pushrod</child>
+      <pose relative_to="servo_3_horn">0 0 .025 0 0 0</pose>
+    </joint>
+    <joint name="servo_4_mount" type="fixed">
+      <parent>base_link</parent>
+      <child>servo_4_case</child>
+      <pose relative_to="base_link">0.493339 0.039837 0.551 0 0 0</pose>
+    </joint>
+    <joint name="servo_4_hinge" type="revolute">
+      <parent>servo_4_case</parent>
+      <child>servo_4_horn</child>
+      <pose relative_to="servo_4_case">0 0 0 0 0 0</pose>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.047</lower>
+          <upper>1.047</upper>
+          <effort>2</effort>
+          <velocity>6</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="servo_4_rod_fixed" type="fixed">
+      <parent>servo_4_horn</parent>
+      <child>servo_4_pushrod</child>
+      <pose relative_to="servo_4_horn">0 0 .025 0 0 0</pose>
+    </joint>
+    <joint name="servo_5_mount" type="fixed">
+      <parent>base_link</parent>
+      <child>servo_5_case</child>
+      <pose relative_to="base_link">0.424339 0 0.551 0 0 0</pose>
+    </joint>
+    <joint name="servo_5_hinge" type="revolute">
+      <parent>servo_5_case</parent>
+      <child>servo_5_horn</child>
+      <pose relative_to="servo_5_case">0 0 0 0 0 0</pose>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.047</lower>
+          <upper>1.047</upper>
+          <effort>2</effort>
+          <velocity>6</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="servo_5_rod_fixed" type="fixed">
+      <parent>servo_5_horn</parent>
+      <child>servo_5_pushrod</child>
+      <pose relative_to="servo_5_horn">0 0 .025 0 0 0</pose>
+    </joint>
+    <joint name="servo_6_mount" type="fixed">
+      <parent>base_link</parent>
+      <child>servo_6_case</child>
+      <pose relative_to="base_link">0.493339 -0.039837 0.551 0 0 0</pose>
+    </joint>
+    <joint name="servo_6_hinge" type="revolute">
+      <parent>servo_6_case</parent>
+      <child>servo_6_horn</child>
+      <pose relative_to="servo_6_case">0 0 0 0 0 0</pose>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.047</lower>
+          <upper>1.047</upper>
+          <effort>2</effort>
+          <velocity>6</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="servo_6_rod_fixed" type="fixed">
+      <parent>servo_6_horn</parent>
+      <child>servo_6_pushrod</child>
+      <pose relative_to="servo_6_horn">0 0 .025 0 0 0</pose>
+    </joint>
+    <joint name="front_swash_collective" type="prismatic">
+      <parent>base_link</parent>
+      <child>front_swash_lower</child>
+      <pose relative_to="base_link">-0.470339 0 0.456 0 0 0</pose>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.02</lower>
+          <upper>0.02</upper>
+          <effort>100</effort>
+          <velocity>0.08</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="front_swash_roll" type="revolute">
+      <parent>front_swash_lower</parent>
+      <child>front_swash_tilt_x</child>
+      <pose relative_to="front_swash_lower">0 0 0 0 0 0</pose>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-0.2</lower>
+          <upper>0.2</upper>
+          <effort>20</effort>
+          <velocity>2</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="front_swash_pitch" type="revolute">
+      <parent>front_swash_tilt_x</parent>
+      <child>front_swash_tilt_y</child>
+      <pose relative_to="front_swash_tilt_x">0 0 0 0 0 0</pose>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.2</lower>
+          <upper>0.2</upper>
+          <effort>20</effort>
+          <velocity>2</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="front_swash_bearing" type="revolute">
+      <parent>front_swash_tilt_y</parent>
+      <child>front_swash_rotating</child>
+      <pose relative_to="front_swash_tilt_y">0 0 0 0 0 0</pose>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <effort>100</effort>
+          <velocity>100</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="rear_swash_collective" type="prismatic">
+      <parent>base_link</parent>
+      <child>rear_swash_lower</child>
+      <pose relative_to="base_link">0.470339 0 0.551 0 0 0</pose>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-0.02</lower>
+          <upper>0.02</upper>
+          <effort>100</effort>
+          <velocity>0.08</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="rear_swash_roll" type="revolute">
+      <parent>rear_swash_lower</parent>
+      <child>rear_swash_tilt_x</child>
+      <pose relative_to="rear_swash_lower">0 0 0 0 0 0</pose>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-0.2</lower>
+          <upper>0.2</upper>
+          <effort>20</effort>
+          <velocity>2</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="rear_swash_pitch" type="revolute">
+      <parent>rear_swash_tilt_x</parent>
+      <child>rear_swash_tilt_y</child>
+      <pose relative_to="rear_swash_tilt_x">0 0 0 0 0 0</pose>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.2</lower>
+          <upper>0.2</upper>
+          <effort>20</effort>
+          <velocity>2</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="rear_swash_bearing" type="revolute">
+      <parent>rear_swash_tilt_y</parent>
+      <child>rear_swash_rotating</child>
+      <pose relative_to="rear_swash_tilt_y">0 0 0 0 0 0</pose>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <effort>100</effort>
+          <velocity>100</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="payload_hook_servo" type="revolute">
+      <parent>base_link</parent>
+      <child>hook_servo</child>
+      <pose relative_to="base_link">0 0 .10 0 0 0</pose>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-0.75</lower>
+          <upper>0.75</upper>
+          <effort>5</effort>
+          <velocity>4</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="payload_hook_latch" type="revolute">
+      <parent>hook_servo</parent>
+      <child>hook_latch</child>
+      <pose relative_to="hook_servo">0 0 -.02 0 0 0</pose>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit>
+          <lower>-1.2</lower>
+          <upper>0.1</upper>
+          <effort>5</effort>
+          <velocity>4</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="payload_attach" type="fixed">
+      <parent>hook_latch</parent>
+      <child>payload_visual</child>
+      <pose relative_to="hook_latch">0 0 -.12 0 0 0</pose>
+    </joint>
+    <joint name="front_feather_blade_1_pitch" type="revolute">
+      <parent>front_rotor</parent>
+      <child>front_feather_blade_1</child>
+      <pose relative_to="front_rotor">0.0637943532573223 -0.11897596602877394 0 0 0 0</pose>
+      <axis>
+        <xyz>0.47255076 -0.88130345 0</xyz>
+        <limit>
+          <lower>-.35</lower>
+          <upper>.35</upper>
+          <effort>5</effort>
+          <velocity>8</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="front_feather_blade_2_pitch" type="revolute">
+      <parent>front_rotor</parent>
+      <child>front_feather_blade_2</child>
+      <pose relative_to="front_rotor">0.07490399770547991 0.11231380648761514 0 0 0 0</pose>
+      <axis>
+        <xyz>0.55484443 0.83195412 0</xyz>
+        <limit>
+          <lower>-.35</lower>
+          <upper>.35</upper>
+          <effort>5</effort>
+          <velocity>8</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="front_feather_blade_3_pitch" type="revolute">
+      <parent>front_rotor</parent>
+      <child>front_feather_blade_3</child>
+      <pose relative_to="front_rotor">-0.13476237676970831 0.008006360432754817 0 0 0 0</pose>
+      <axis>
+        <xyz>-0.99823983 0.05930637 0</xyz>
+        <limit>
+          <lower>-.35</lower>
+          <upper>.35</upper>
+          <effort>5</effort>
+          <velocity>8</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="rear_feather_blade_1_pitch" type="revolute">
+      <parent>rear_rotor</parent>
+      <child>rear_feather_blade_1</child>
+      <pose relative_to="rear_rotor">-0.06379435325732229 -0.11897596602877397 0 0 0 0</pose>
+      <axis>
+        <xyz>-0.47255076 -0.88130345 0</xyz>
+        <limit>
+          <lower>-.35</lower>
+          <upper>.35</upper>
+          <effort>5</effort>
+          <velocity>8</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="rear_feather_blade_2_pitch" type="revolute">
+      <parent>rear_rotor</parent>
+      <child>rear_feather_blade_2</child>
+      <pose relative_to="rear_rotor">0.13476237676970831 0.008006360432754819 0 0 0 0</pose>
+      <axis>
+        <xyz>0.99823983 0.05930637 0</xyz>
+        <limit>
+          <lower>-.35</lower>
+          <upper>.35</upper>
+          <effort>5</effort>
+          <velocity>8</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <joint name="rear_feather_blade_3_pitch" type="revolute">
+      <parent>rear_rotor</parent>
+      <child>rear_feather_blade_3</child>
+      <pose relative_to="rear_rotor">-0.07490399770547992 0.11231380648761514 0 0 0 0</pose>
+      <axis>
+        <xyz>-0.55484443 0.83195412 0</xyz>
+        <limit>
+          <lower>-.35</lower>
+          <upper>.35</upper>
+          <effort>5</effort>
+          <velocity>8</velocity>
+        </limit>
+      </axis>
+    </joint>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <robotNamespace>model/isogrid_beam_x2_v3</robotNamespace>
+      <jointName>front_rotor_spin</jointName>
+      <linkName>front_rotor</linkName>
+      <turningDirection>ccw</turningDirection>
+      <timeConstantUp>0.25</timeConstantUp>
+      <timeConstantDown>0.35</timeConstantDown>
+      <maxRotVelocity>300</maxRotVelocity>
+      <motorConstant>0.00139</motorConstant>
+      <momentConstant>0.015</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>0</motorNumber>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+    </plugin>
+    <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+      <robotNamespace>model/isogrid_beam_x2_v3</robotNamespace>
+      <jointName>rear_rotor_spin</jointName>
+      <linkName>rear_rotor</linkName>
+      <turningDirection>cw</turningDirection>
+      <timeConstantUp>0.25</timeConstantUp>
+      <timeConstantDown>0.35</timeConstantDown>
+      <maxRotVelocity>300</maxRotVelocity>
+      <motorConstant>0.00139</motorConstant>
+      <momentConstant>0.015</momentConstant>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorNumber>1</motorNumber>
+      <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>servo_1_hinge</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/servo_1_hinge/cmd_pos</topic>
+      <p_gain>30</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>servo_2_hinge</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/servo_2_hinge/cmd_pos</topic>
+      <p_gain>30</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>servo_3_hinge</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/servo_3_hinge/cmd_pos</topic>
+      <p_gain>30</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>servo_4_hinge</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/servo_4_hinge/cmd_pos</topic>
+      <p_gain>30</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>servo_5_hinge</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/servo_5_hinge/cmd_pos</topic>
+      <p_gain>30</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>servo_6_hinge</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/servo_6_hinge/cmd_pos</topic>
+      <p_gain>30</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>front_swash_collective</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/front_swash_collective/cmd_pos</topic>
+      <p_gain>80</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>front_swash_roll</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/front_swash_roll/cmd_pos</topic>
+      <p_gain>80</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>front_swash_pitch</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/front_swash_pitch/cmd_pos</topic>
+      <p_gain>80</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>rear_swash_collective</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/rear_swash_collective/cmd_pos</topic>
+      <p_gain>80</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>rear_swash_roll</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/rear_swash_roll/cmd_pos</topic>
+      <p_gain>80</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>rear_swash_pitch</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/rear_swash_pitch/cmd_pos</topic>
+      <p_gain>80</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>payload_hook_servo</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/payload_hook_servo/cmd_pos</topic>
+      <p_gain>80</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>payload_hook_latch</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/payload_hook_latch/cmd_pos</topic>
+      <p_gain>80</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>front_feather_blade_1_pitch</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/front_feather_blade_1_pitch/cmd_pos</topic>
+      <p_gain>80</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>front_feather_blade_2_pitch</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/front_feather_blade_2_pitch/cmd_pos</topic>
+      <p_gain>80</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>front_feather_blade_3_pitch</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/front_feather_blade_3_pitch/cmd_pos</topic>
+      <p_gain>80</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>rear_feather_blade_1_pitch</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/rear_feather_blade_1_pitch/cmd_pos</topic>
+      <p_gain>80</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>rear_feather_blade_2_pitch</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/rear_feather_blade_2_pitch/cmd_pos</topic>
+      <p_gain>80</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>rear_feather_blade_3_pitch</joint_name>
+      <topic>/model/isogrid_beam_x2_v3/joint/rear_feather_blade_3_pitch/cmd_pos</topic>
+      <p_gain>80</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>2</d_gain>
+      <cmd_max>100</cmd_max>
+      <cmd_min>-100</cmd_min>
+    </plugin>
+  </model>
+</sdf>
