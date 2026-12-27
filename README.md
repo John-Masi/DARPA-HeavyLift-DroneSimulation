@@ -66,6 +66,8 @@ Lift is **not** computed from blade aerodynamics. The rotor motor constant in th
 | `--kp`, `--ki`, `--kd` | 150, 25, 350 | Altitude gains |
 | `--roll-kp`, `--roll-kd` | 150, 300 | Roll gains |
 | `--pitch-kp`, `--pitch-kd` | 100, 400 | Pitch gains |
+| `--yaw-kp`, `--yaw-kd` | 30, 40 | Yaw gains |
+| `--yawdeg` | 0 | Yaw angle |
 | `--thrust-coefficient` | 0.0234 | Empirical thrust scaling |
 | `--rotor-speed` | 280 | Rotor speed (rad/s) |
 | `--rho` | 1.267 | Air density (kg/m³), Houston value |
@@ -77,8 +79,6 @@ The mass options only change what the controller assumes. To change the simulate
 
 ## Known limitations
 
-- Roll and pitch have no integral term.
-- There is no yaw control.
+- Yaw is very unstable 
 - The `wet_weight_tune` and `dry_weight_tune` values in `hover.py` are not used yet.
-- The rotor disk area is hard-coded in `hover.py`.
 - If you have a zombie gazebo process use pkill -9 -f "gz sim" pkill -9 -f "ruby.*gz" to get rid of it 
