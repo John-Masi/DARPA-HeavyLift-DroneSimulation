@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Collective-pitch lift and altitude / roll / pitch hold for Gazebo Sim.
 
-A small C++ Gazebo Transport bridge keeps publishers and subscriptions alive,
-so feedback updates do not start a new `gz topic` process every cycle.
-"""
 import argparse
 import math
 import shlex
@@ -14,7 +10,6 @@ import time
 import matplotlib.pyplot as plt 
 import numpy as np
 from pathlib import Path
-
 
 def rotate_body_vector(vector, q):
     x, y, z, w = q
