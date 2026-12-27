@@ -53,17 +53,18 @@ def main():
     ap.add_argument("--swash-pitch-gain", type=float, default=8.0)
     ap.add_argument("--pose-topic", default="/model/isogrid_beam_x2_v3/pose")
     ap.add_argument("--imu-topic", default="/model/isogrid_beam_x2_v3/imu")
+    ap.add_argument("--ki",type=float, default=150,help="altitude error tuning")
     ap.add_argument("--motor-topic", default="/model/isogrid_beam_x2_v3/command/motor_speed")
     ap.add_argument("--world", default="isogrid_ground_test")
-    ap.add_argument("--kp", type=float, default=90.0, help="altitude proportional gain, N/m")
-    ap.add_argument("--kd", type=float, default=100.0, help="vertical damping gain, N/(m/s)")
+    ap.add_argument("--kp", type=float, default=70.0, help="altitude proportional gain, N/m")
+    ap.add_argument("--kd", type=float, default=200.0, help="vertical damping gain, N/(m/s)")
     ap.add_argument("--roll-kp", type=float, default=80.0)
     ap.add_argument("--roll-kd", type=float, default=25.0)
     ap.add_argument("--pitch-kp", type=float, default=100.0)
     ap.add_argument("--pitch-kd", type=float, default=30.0)
     ap.add_argument("--max-attitude-torque", type=float, default=60.0)
     ap.add_argument("--swash-torque-gain", type=float, default=300.0)
-    ap.add_argument("--rate", type=float, default=20.0, help="controller update rate in Hz")
+    ap.add_argument("--rate", type=float, default=200.0, help="controller update rate in Hz")
     args = ap.parse_args()
 
     mass = args.aircraft_mass_kg + args.payload_kg
@@ -128,6 +129,9 @@ def main():
     rotor_speed_actual = 0.0
     orientation = (0.0, 0.0, 0.0, 1.0)
     last_report = 0.0
+    integral = 0.0
+    altitude_error = 0.0
+    max_integral = 0.0
     print(f"Altitude {args.altitude:.2f} m; mass {mass:.2f} kg; pitch-based lift at {rotor_speed:.1f} rad/s.", flush=True)
     try:
         while True:
@@ -139,13 +143,31 @@ def main():
             z, roll, pitch, gyro_x, gyro_y, qx, qy, qz, qw = sample
             orientation = (qx, qy, qz, qw)
             dt = dt_nominal if previous_time is None else max(0.005, min(0.5, cycle_start - previous_time))
-            if previous_z is not None:
-                vz = 0.70 * vz + 0.30 * ((z - previous_z) / dt)
-            previous_z, previous_time = z, cycle_start
-            roll_rate = 0.65 * roll_rate + 0.35 * gyro_x
-            pitch_rate = 0.65 * pitch_rate + 0.35 * gyro_y
 
-            target_thrust = mass * 9.81 + args.kp * (args.altitude - z) - args.kd * vz
+            if previous_z is None:
+                previous_z = z
+                last_pose_time = sample_time
+            elif z != previous_z and sample_time > last_pose_time:
+                dt_pose = max(0.001, min(0.5, sample_time - last_pose_time))
+                alpha = dt_pose / (0.05 + dt_pose)
+                vz_raw = (z - previous_z) / dt_pose
+                vz_raw = max(-15.0, min(15.0, vz_raw))
+                vz = (1.0 - alpha) * vz + alpha * vz_raw
+                previous_z = z
+                last_pose_time = sample_time
+
+            previous_z, previous_time = z, cycle_start
+
+            alpha_gyro = dt / (0.015 + dt)
+            roll_rate = (1 - alpha_gyro) * roll_rate + (alpha_gyro * gyro_x)
+            pitch_rate = (1 - alpha_gyro) * pitch_rate + (alpha_gyro * gyro_y)
+
+            altitude_error = (args.altitude - z)
+            if abs(altitude_error) < 0.75 and args.ki > 0.0:
+                integral += altitude_error * dt
+                max_integral = 40.0 / args.ki
+                integral = max(-max_integral,min(max_integral,integral))
+            target_thrust = mass * 9.81 + args.kp * altitude_error + args.ki * integral - args.kd * vz
             target_thrust = max(0.0, min(max_thrust, target_thrust))
             tau = 0.12 if rotor_speed > rotor_speed_actual else 0.35
             rotor_speed_actual += (rotor_speed - rotor_speed_actual) * (dt / (tau + dt))

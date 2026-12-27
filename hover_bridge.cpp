@@ -1,18 +1,17 @@
-#include <chrono>
+#include <algorithm>
 #include <cmath>
 #include <iomanip>
 #include <iostream>
 #include <mutex>
 #include <sstream>
 #include <string>
-#include <thread>
 #include <utility>
 #include <vector>
 
 #include <gz/msgs/actuators.pb.h>
+#include <gz/msgs/double.pb.h>
 #include <gz/msgs/entity.pb.h>
 #include <gz/msgs/entity_wrench.pb.h>
-#include <gz/msgs/double.pb.h>
 #include <gz/msgs/imu.pb.h>
 #include <gz/msgs/pose.pb.h>
 #include <gz/msgs/pose_v.pb.h>
@@ -25,6 +24,7 @@ struct State
   std::mutex mutex;
   bool hasPose{false};
   bool hasImu{false};
+  bool hasCommand{false};
   double z{0};
   double roll{0};
   double pitch{0};
@@ -34,11 +34,19 @@ struct State
   double qy{0};
   double qz{0};
   double qw{1};
+
+  double fx{0};
+  double fy{0};
+  double fz{0};
+  double tx{0};
+  double ty{0};
+  double tz{0};
 };
 
 State state;
 std::mutex outputMutex;
 std::string modelName;
+gz::transport::Node::Publisher wrenchPub;
 
 double Roll(const gz::msgs::Quaternion &q)
 {
@@ -85,26 +93,50 @@ void OnPoseVector(const gz::msgs::Pose_V &poses)
 
 void OnImu(const gz::msgs::IMU &imu)
 {
-  std::lock_guard<std::mutex> guard(state.mutex);
-  const auto &q = imu.orientation();
-  state.roll = Roll(q);
-  state.pitch = Pitch(q);
-  state.gyroX = imu.angular_velocity().x();
-  state.gyroY = imu.angular_velocity().y();
-  state.qx = q.x();
-  state.qy = q.y();
-  state.qz = q.z();
-  state.qw = q.w();
-  state.hasImu = true;
+  bool publishWrench = false;
+  gz::msgs::EntityWrench wrench;
 
-  if (state.hasPose)
   {
-    std::lock_guard<std::mutex> outputGuard(outputMutex);
-    std::cout << std::setprecision(10) << state.z << ' ' << state.roll << ' '
-              << state.pitch << ' ' << state.gyroX << ' ' << state.gyroY << ' '
-              << state.qx << ' ' << state.qy << ' ' << state.qz << ' '
-              << state.qw << std::endl;
+    std::lock_guard<std::mutex> guard(state.mutex);
+    const auto &q = imu.orientation();
+    state.roll = Roll(q);
+    state.pitch = Pitch(q);
+    state.gyroX = imu.angular_velocity().x();
+    state.gyroY = imu.angular_velocity().y();
+    state.qx = q.x();
+    state.qy = q.y();
+    state.qz = q.z();
+    state.qw = q.w();
+    state.hasImu = true;
+
+    if (state.hasCommand)
+    {
+      publishWrench = true;
+      auto *entity = wrench.mutable_entity();
+      entity->set_name(modelName + "::base_link");
+      entity->set_type(gz::msgs::Entity::LINK);
+
+      auto *wrenchMsg = wrench.mutable_wrench();
+      wrenchMsg->mutable_force()->set_x(state.fx);
+      wrenchMsg->mutable_force()->set_y(state.fy);
+      wrenchMsg->mutable_force()->set_z(state.fz);
+      wrenchMsg->mutable_torque()->set_x(state.tx);
+      wrenchMsg->mutable_torque()->set_y(state.ty);
+      wrenchMsg->mutable_torque()->set_z(state.tz);
+    }
+
+    if (state.hasPose)
+    {
+      std::lock_guard<std::mutex> outputGuard(outputMutex);
+      std::cout << std::setprecision(10) << state.z << ' ' << state.roll << ' '
+                << state.pitch << ' ' << state.gyroX << ' ' << state.gyroY << ' '
+                << state.qx << ' ' << state.qy << ' ' << state.qz << ' '
+                << state.qw << std::endl;
+    }
   }
+
+  if (publishWrench)
+    wrenchPub.Publish(wrench);
 }
 
 gz::msgs::Double DoubleMessage(double value)
@@ -129,15 +161,9 @@ int main(int argc, char **argv)
   modelName = "isogrid_beam_x2_v3";
 
   gz::transport::Node node;
-  node.Subscribe<gz::msgs::Pose_V>(poseTopic, OnPoseVector);
-  node.Subscribe<gz::msgs::Pose>(poseTopic, OnPose);
-  node.Subscribe<gz::msgs::IMU>(imuTopic, OnImu);
-
+  const std::string wrenchTopic = "/world/" + worldName + "/wrench";
+  wrenchPub = node.Advertise<gz::msgs::EntityWrench>(wrenchTopic);
   auto motorPub = node.Advertise<gz::msgs::Actuators>(motorTopic);
-  const std::string persistentTopic = "/world/" + worldName + "/wrench/persistent";
-  const std::string clearTopic = "/world/" + worldName + "/wrench/clear";
-  auto wrenchPub = node.Advertise<gz::msgs::EntityWrench>(persistentTopic);
-  auto clearPub = node.Advertise<gz::msgs::Entity>(clearTopic);
 
   std::vector<std::pair<std::string, gz::transport::Node::Publisher>> joints;
   for (const auto &name : {"front_swash_collective", "rear_swash_collective",
@@ -151,6 +177,10 @@ int main(int argc, char **argv)
     joints.emplace_back(name, node.Advertise<gz::msgs::Double>(topic));
   }
 
+  node.Subscribe<gz::msgs::Pose_V>(poseTopic, OnPoseVector);
+  node.Subscribe<gz::msgs::Pose>(poseTopic, OnPose);
+  node.Subscribe<gz::msgs::IMU>(imuTopic, OnImu);
+
   std::string line;
   while (std::getline(std::cin, line))
   {
@@ -160,30 +190,21 @@ int main(int argc, char **argv)
                  >> rollSwash >> pitchSwash >> bladePitch))
       continue;
 
+    {
+      std::lock_guard<std::mutex> guard(state.mutex);
+      state.fx = fx;
+      state.fy = fy;
+      state.fz = fz;
+      state.tx = tx;
+      state.ty = ty;
+      state.tz = tz;
+      state.hasCommand = true;
+    }
+
     gz::msgs::Actuators actuators;
     actuators.add_velocity(speed);
     actuators.add_velocity(speed);
     motorPub.Publish(actuators);
-
-    gz::msgs::Entity entity;
-    entity.set_name(modelName + "::base_link");
-    entity.set_type(gz::msgs::Entity::LINK);
-    // ApplyLinkWrench retains persistent commands by entity. Clear the previous
-    // command before replacing it so force and torque cannot accumulate.
-    clearPub.Publish(entity);
-    // The clear and set topics are dispatched independently. Give the clear
-    // callback a moment to finish before installing the replacement wrench.
-    std::this_thread::sleep_for(std::chrono::milliseconds(10));
-    gz::msgs::EntityWrench wrench;
-    wrench.mutable_entity()->CopyFrom(entity);
-    auto *wrenchMsg = wrench.mutable_wrench();
-    wrenchMsg->mutable_force()->set_x(fx);
-    wrenchMsg->mutable_force()->set_y(fy);
-    wrenchMsg->mutable_force()->set_z(fz);
-    wrenchMsg->mutable_torque()->set_x(tx);
-    wrenchMsg->mutable_torque()->set_y(ty);
-    wrenchMsg->mutable_torque()->set_z(tz);
-    wrenchPub.Publish(wrench);
 
     for (auto &[name, pub] : joints)
     {
@@ -200,9 +221,10 @@ int main(int argc, char **argv)
     }
   }
 
-  gz::msgs::Entity entity;
-  entity.set_name(modelName + "::base_link");
-  entity.set_type(gz::msgs::Entity::LINK);
-  clearPub.Publish(entity);
+  {
+    std::lock_guard<std::mutex> guard(state.mutex);
+    state.hasCommand = false;
+  }
   return 0;
 }
+
