@@ -71,6 +71,9 @@ def main():
     ap.add_argument("--roll-kd", type=float, default=300.0)
     ap.add_argument("--pitch-kp", type=float, default=100.0)
     ap.add_argument("--pitch-kd", type=float, default=400.0)
+    ap.add_argument("--yaw-kp",type=float,default=20.0)
+    ap.add_argument("--yaw-kd",type=float,default=25.0)
+    ap.add_argument("--yawdeg",type=float,default=50.0)
     ap.add_argument("--max-attitude-torque", type=float, default=250.0)
     # Swash tilt to torque 
     ap.add_argument("--swash-torque-gain", type=float, default=300.0)
@@ -149,6 +152,7 @@ def main():
     previous_z = None
     previous_time = None
     vz = roll_rate = pitch_rate = 0.0
+    yaw_rate = 0.0
     rotor_speed_actual = 0.0
     orientation = (0.0, 0.0, 0.0, 1.0)
     last_report = 0.0
@@ -157,9 +161,7 @@ def main():
     max_integral = 0.0
     target_thrust = 0.0 
     z_start = 0.01
-    #a_max
-    #v_max
-    #j_max 
+    target_yaw = 0.0
     print(f"Altitude {args.altitude:.2f} m; mass {mass:.2f} kg; pitch-based lift at {rotor_speed:.1f} rad/s.", flush=True)
     try:
         last_pose_time = None
@@ -172,6 +174,9 @@ def main():
             z,roll,pitch,yaw,gyro_x, gyro_y,gyro_z,qx, qy, qz, qw = sample
             orientation = (qx, qy, qz, qw)
             dt = dt_nominal if previous_time is None else max(0.005, min(0.5, cycle_start - previous_time))
+
+            #initial_yaw = yaw 
+            target_yaw = math.radians(args.yawdeg)
 
             if previous_z is None:
                 previous_z = z
@@ -186,18 +191,12 @@ def main():
                 previous_z = z
                 last_pose_time = sample_time
 
-            #previous_z, previous_time = z, cycle_start
             previous_time = cycle_start
 
             alpha_gyro = dt / (0.015 + dt)
             roll_rate = (1 - alpha_gyro) * roll_rate + (alpha_gyro * gyro_x)
             pitch_rate = (1 - alpha_gyro) * pitch_rate + (alpha_gyro * gyro_y)
-
-            #j_ref = +j_max 
-
-
-            # S curve for acceleration
-            #altitude_error = z_ref - z;
+            yaw_rate = (1 - alpha_gyro) * yaw_rate + (alpha_gyro * gyro_z)
 
             # Integral term for PID 
             altitude_error = (args.altitude - z)
@@ -225,10 +224,11 @@ def main():
 
             roll_torque = max(-args.max_attitude_torque, min(args.max_attitude_torque, -args.roll_kp * roll - args.roll_kd * roll_rate))
             pitch_torque = max(-args.max_attitude_torque, min(args.max_attitude_torque, -args.pitch_kp * pitch - args.pitch_kd * pitch_rate))
-            #roll_swash = max(-0.2, min(0.2, roll_torque / args.swash_torque_gain))
-            #pitch_swash = max(-0.2, min(0.2, pitch_torque / args.swash_torque_gain))
-            yaw_torque = 0.0
+            yaw_error = math.atan2(math.sin(target_yaw - yaw), math.cos(target_yaw - yaw))
+            yaw_torque = max(-15.0, min(15.0, args.yaw_kp * yaw_error - args.yaw_kd * yaw_rate))
+            #yaw_torque = max(-args.max_attitude_torque, min(args.max_attitude_torque, -args.yaw_kp * yaw_error - args.yaw_kd * yaw_rate))
 
+    
             #-------------------------------------------------------------
             # Swash plate mixing 
             fz_front = 0.5 * target_thrust + (pitch_torque / wheel_base)
@@ -299,7 +299,7 @@ def main():
 
 
             if cycle_start - last_report >= 1.0:
-                print(f"z={z:5.2f} m vz={vz:+5.2f} m/s targetT={target_thrust:6.1f} N roll={math.degrees(roll):+5.1f} deg pitch={math.degrees(pitch):+5.1f} deg", flush=True)
+                print(f"z={z:5.2f} m vz={vz:+5.2f} m/s targetT={target_thrust:6.1f} N yaw={math.degrees(yaw):+5.1f}roll={math.degrees(roll):+5.1f} deg pitch={math.degrees(pitch):+5.1f} deg", flush=True)
                 last_report = cycle_start
             time.sleep(max(0.0, dt_nominal - (time.monotonic() - cycle_start)))
     except KeyboardInterrupt:
