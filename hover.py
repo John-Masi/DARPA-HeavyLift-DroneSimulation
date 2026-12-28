@@ -43,11 +43,14 @@ def main():
     rotor_disk_area = 0.94 # m^2 
     air_density = {"ohio":1.3,"houston":1.267}
 
-    wet_weight_tune = {"ki":10.0,"kp":300.0,"kd":475} # With payload and full fuel
-    dry_weight_tune = {"ki":25.0,"kp":450,"kd":800}
+    wet_weight_tune = {"alt-ki":10.0,"alt-kp":300.0,"alt-kd":475.0,"yaw-kd":25.0,"yaw-kp"} # With payload and full fuel (55lbs + 200lbs (24.85kg + 99.71kg))
+    dry_weight_tune = {"ki":25.0,"kp":450,"kd":800} # Without payload (55lb (24.85kg))
 
-    # NOTE: When changing payload weight / you must adjust thrust coeffeicent correctly and tune the PID gains correctly 
-    # TODO: Will add different Tune frames for dry and loaded weight
+    """ 
+    NOTE: When changing payload weight / you must adjust thrust coeffeicent correctly and tune the PID gains correctly. 
+    Also if you change the weight of the aircraft or payload you must adjust the weight inside of demo_world.sdf, aircraft model name(isogrid_beam_x2_v3) and uses base link
+    Payload weight is under the link payload_visual
+    """
     ap = argparse.ArgumentParser(description="Closed-loop collective-pitch hover and attitude hold.")
     ap.add_argument("--altitude", type=float, default=3.05, help="target model-origin height in metres (10 ft)")
     # Empty weight (without payload)
@@ -66,11 +69,12 @@ def main():
     ap.add_argument("--world", default="isogrid_ground_test")
     ap.add_argument("--kp", type=float, default=300.0, help="altitude proportional gain, N/m")
     ap.add_argument("--kd", type=float, default=475.0, help="vertical damping gain, N/(m/s)")
-    # TODO: Add I term for roll and pitch to have a complete PID Controller, and add yaw from gz on the imu in gazebo
     ap.add_argument("--roll-kp", type=float, default=150.0)
     ap.add_argument("--roll-kd", type=float, default=300.0)
+    ap.add_argument("--rolldeg",type=float,default=0.0)
     ap.add_argument("--pitch-kp", type=float, default=100.0)
     ap.add_argument("--pitch-kd", type=float, default=400.0)
+    ap.add_argument("--pitchdeg",type=float)
     ap.add_argument("--yaw-kp",type=float,default=20.0)
     ap.add_argument("--yaw-kd",type=float,default=25.0)
     ap.add_argument("--yawdeg",type=float,default=50.0)
@@ -92,6 +96,7 @@ def main():
     if mass * 9.81 > 0.88 * max_thrust:
         print("Warning: little collective-pitch headroom; altitude control may saturate.", file=sys.stderr)
 
+    # Front Hub
     x_f = -0.470339 
     y_f = 0.0 
     z_f = 0.575
@@ -171,11 +176,11 @@ def main():
                 sample, sample_time = state["sample"], state["time"]
             if sample_time is None or cycle_start - sample_time > 1.0:
                 raise RuntimeError("pose / IMU updates stopped; controller lost feedback")
+            # Do not touch ! this is the data from the imu sensor in the demo_world.sdf
             z,roll,pitch,yaw,gyro_x, gyro_y,gyro_z,qx, qy, qz, qw = sample
             orientation = (qx, qy, qz, qw)
             dt = dt_nominal if previous_time is None else max(0.005, min(0.5, cycle_start - previous_time))
 
-            #initial_yaw = yaw 
             target_yaw = math.radians(args.yawdeg)
 
             if previous_z is None:
@@ -226,7 +231,6 @@ def main():
             pitch_torque = max(-args.max_attitude_torque, min(args.max_attitude_torque, -args.pitch_kp * pitch - args.pitch_kd * pitch_rate))
             yaw_error = math.atan2(math.sin(target_yaw - yaw), math.cos(target_yaw - yaw))
             yaw_torque = max(-15.0, min(15.0, args.yaw_kp * yaw_error - args.yaw_kd * yaw_rate))
-            #yaw_torque = max(-args.max_attitude_torque, min(args.max_attitude_torque, -args.yaw_kp * yaw_error - args.yaw_kd * yaw_rate))
 
     
             #-------------------------------------------------------------
@@ -246,9 +250,6 @@ def main():
             blade_pitch_f = fz_front * args.nominal_blade_pitch / (args.thrust_coefficient * args.rho * rotor_disk_area * rotor_speed_actual**2)
             blade_pitch_f = max(0.0,min(max_blade_pitch,blade_pitch_f))
             blade_pitch_r = max(0.0,min(max_blade_pitch,blade_pitch_r))
-
-
-            # TODO: Add air density args.thrust_coefficient * (density(rho) * A(area of rotor disk)) * rotor_speed_actual**2 * blade_pitch_i / args.nominal_blade_pitch
             
             # With air density 
             applied_fz_r = args.thrust_coefficient * args.rho * rotor_disk_area * rotor_speed_actual**2 * blade_pitch_r / args.nominal_blade_pitch
@@ -280,13 +281,14 @@ def main():
             #-------------------------------------------------------------
 
 
-            #------------------------------------------------------------------------------------------
+           """
             # Normal Forces 
             #force = rotate_body_vector((0.0, 0.0, applied_thrust), orientation)
             #torque = rotate_body_vector((roll_torque, pitch_torque, 0.0), orientation)
             #command = (rotor_speed, *force, *torque, collective, roll_swash, pitch_swash, blade_pitch)
-            #------------------------------------------------------------------------------------------
-
+            bridge.stdin.write(" ".join(f"{v:.8f}" for v in command) + "\n")
+            bridge.stdin.flush()
+           """
 
             #------------------------------------------------------------------------------------------
             # Swash mixing forces
