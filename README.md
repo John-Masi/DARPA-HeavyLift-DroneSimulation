@@ -79,6 +79,5 @@ The mass options only change what the controller assumes. To change the simulate
 
 ## Known limitations
 
-- Yaw is very unstable 
 - The `wet_weight_tune` and `dry_weight_tune` values in `hover.py` are not used yet.
 - If you have a zombie gazebo process use pkill -9 -f "gz sim" pkill -9 -f "ruby.*gz" to get rid of it 
