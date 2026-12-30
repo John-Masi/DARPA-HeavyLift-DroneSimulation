@@ -2,11 +2,15 @@
 
 import argparse
 import math
+import os
+import select
 import shlex
 import subprocess
 import sys
+import termios
 import threading
 import time
+import tty
 import matplotlib.pyplot as plt 
 import numpy as np
 from pathlib import Path
@@ -38,16 +42,39 @@ def build_bridge(source, binary):
         raise RuntimeError("build requires c++, pkg-config, gz-transport13, and gz-msgs10 development files") from exc
 
 
+class Keyboard:
+    """Reads single key presses from the terminal without blocking."""
+
+    def __enter__(self):
+        self.old = None
+        if sys.stdin.isatty():
+            self.fd = sys.stdin.fileno()
+            self.old = termios.tcgetattr(self.fd)
+            tty.setcbreak(self.fd)  # no Enter needed, Ctrl+C still works
+        else:
+            print("stdin is not a terminal: keyboard control disabled.", file=sys.stderr)
+        return self
+
+    def keys(self):
+        if self.old is None or not select.select([self.fd], [], [], 0)[0]:
+            return ""
+        return os.read(self.fd, 64).decode(errors="ignore").lower()
+
+    def __exit__(self, *exc):
+        if self.old is not None:
+            termios.tcsetattr(self.fd, termios.TCSADRAIN, self.old)
+
+
 def main():
 
     rotor_disk_area = 0.94 # m^2 
     air_density = {"ohio":1.3,"houston":1.267}
 
-    wet_weight_tune = {"alt-ki":10.0,"alt-kp":300.0,"alt-kd":475.0,"yaw-kd":25.0,"yaw-kp"} # With payload and full fuel (55lbs + 200lbs (24.85kg + 99.71kg))
+    wet_weight_tune = {"alt-ki":10.0,"alt-kp":300.0,"alt-kd":475.0,"yaw-kd":25.0,"yaw-kp":20.0} # With payload and full fuel (55lbs + 200lbs (24.85kg + 99.71kg))
     dry_weight_tune = {"ki":25.0,"kp":450,"kd":800} # Without payload (55lb (24.85kg))
 
-    """ 
-    NOTE: When changing payload weight / you must adjust thrust coeffeicent correctly and tune the PID gains correctly. 
+    """
+    NOTE: When changing payload weight / you must adjust thrust coeffeicent correctly and tune the PID gains correctly.
     Also if you change the weight of the aircraft or payload you must adjust the weight inside of demo_world.sdf, aircraft model name(isogrid_beam_x2_v3) and uses base link
     Payload weight is under the link payload_visual
     """
@@ -69,15 +96,19 @@ def main():
     ap.add_argument("--world", default="isogrid_ground_test")
     ap.add_argument("--kp", type=float, default=300.0, help="altitude proportional gain, N/m")
     ap.add_argument("--kd", type=float, default=475.0, help="vertical damping gain, N/(m/s)")
+    # TODO: Add I term for roll and pitch to have a complete PID Controller, and add yaw from gz on the imu in gazebo
     ap.add_argument("--roll-kp", type=float, default=150.0)
     ap.add_argument("--roll-kd", type=float, default=300.0)
-    ap.add_argument("--rolldeg",type=float,default=0.0)
+    ap.add_argument("--rolldeg", type=float, default=0.0, help="starting roll target")
     ap.add_argument("--pitch-kp", type=float, default=100.0)
     ap.add_argument("--pitch-kd", type=float, default=400.0)
-    ap.add_argument("--pitchdeg",type=float)
-    ap.add_argument("--yaw-kp",type=float,default=20.0)
-    ap.add_argument("--yaw-kd",type=float,default=25.0)
-    ap.add_argument("--yawdeg",type=float,default=50.0)
+    ap.add_argument("--pitchdeg", type=float, default=0.0, help="starting pitch target")
+    ap.add_argument("--yaw-kp", type=float, default=20.0)
+    ap.add_argument("--yaw-kd", type=float, default=25.0)
+    ap.add_argument("--yawdeg", type=float, default=50.0, help="starting yaw target")
+    ap.add_argument("--tilt-step", type=float, default=1.0, help="roll/pitch degrees per key press")
+    ap.add_argument("--yaw-step", type=float, default=5.0, help="yaw degrees per key press")
+    ap.add_argument("--max-tilt", type=float, default=10.0, help="roll/pitch target limit in degrees")
     ap.add_argument("--max-attitude-torque", type=float, default=250.0)
     # Swash tilt to torque 
     ap.add_argument("--swash-torque-gain", type=float, default=300.0)
@@ -96,7 +127,6 @@ def main():
     if mass * 9.81 > 0.88 * max_thrust:
         print("Warning: little collective-pitch headroom; altitude control may saturate.", file=sys.stderr)
 
-    # Front Hub
     x_f = -0.470339 
     y_f = 0.0 
     z_f = 0.575
@@ -156,8 +186,12 @@ def main():
     dt_nominal = 1.0 / args.rate
     previous_z = None
     previous_time = None
-    vz = roll_rate = pitch_rate = 0.0
-    yaw_rate = 0.0
+    vz = roll_rate = pitch_rate = yaw_rate = 0.0
+    def limit_tilt(deg):
+        return max(-args.max_tilt, min(args.max_tilt, deg))
+    target_roll = limit_tilt(args.rolldeg)    # targets are stored in degrees
+    target_pitch = limit_tilt(args.pitchdeg)
+    target_yaw = args.yawdeg
     rotor_speed_actual = 0.0
     orientation = (0.0, 0.0, 0.0, 1.0)
     last_report = 0.0
@@ -165,10 +199,11 @@ def main():
     altitude_error = 0.0
     max_integral = 0.0
     target_thrust = 0.0 
-    z_start = 0.01
-    target_yaw = 0.0
     print(f"Altitude {args.altitude:.2f} m; mass {mass:.2f} kg; pitch-based lift at {rotor_speed:.1f} rad/s.", flush=True)
+    print("Keys: W/S nose down/up, A/D roll left/right, Q/E yaw left/right, SPACE level, R reset", flush=True)
+    keyboard = Keyboard()
     try:
+        keyboard.__enter__()
         last_pose_time = None
         while True:
             cycle_start = time.monotonic()
@@ -176,12 +211,32 @@ def main():
                 sample, sample_time = state["sample"], state["time"]
             if sample_time is None or cycle_start - sample_time > 1.0:
                 raise RuntimeError("pose / IMU updates stopped; controller lost feedback")
-            # Do not touch ! this is the data from the imu sensor in the demo_world.sdf
-            z,roll,pitch,yaw,gyro_x, gyro_y,gyro_z,qx, qy, qz, qw = sample
+            z, roll, pitch, yaw, gyro_x, gyro_y, gyro_z, qx, qy, qz, qw = sample
             orientation = (qx, qy, qz, qw)
             dt = dt_nominal if previous_time is None else max(0.005, min(0.5, cycle_start - previous_time))
 
-            target_yaw = math.radians(args.yawdeg)
+            # Keyboard commands
+            pressed = keyboard.keys()
+            for key in pressed:
+                if key == "w":
+                    target_pitch = limit_tilt(target_pitch - args.tilt_step)
+                elif key == "s":
+                    target_pitch = limit_tilt(target_pitch + args.tilt_step)
+                elif key == "d":
+                    target_roll = limit_tilt(target_roll - args.tilt_step)
+                elif key == "a":
+                    target_roll = limit_tilt(target_roll + args.tilt_step)
+                elif key == "q":
+                    target_yaw = (target_yaw + args.yaw_step + 180.0) % 360.0 - 180.0
+                elif key == "e":
+                    target_yaw = (target_yaw - args.yaw_step + 180.0) % 360.0 - 180.0
+                elif key == " ":
+                    target_roll = target_pitch = 0.0
+                elif key == "r":
+                    target_roll = target_pitch = 0.0
+                    target_yaw = args.yawdeg
+            if any(k in "wsadqe r" for k in pressed):
+                print(f"Target: roll={target_roll:+.1f} pitch={target_pitch:+.1f} yaw={target_yaw:+.1f} deg", flush=True)
 
             if previous_z is None:
                 previous_z = z
@@ -196,6 +251,7 @@ def main():
                 previous_z = z
                 last_pose_time = sample_time
 
+            #previous_z, previous_time = z, cycle_start
             previous_time = cycle_start
 
             alpha_gyro = dt / (0.015 + dt)
@@ -225,14 +281,20 @@ def main():
                 blade_pitch = max_blade_pitch
             #blade_pitch = max(0.0, min(max_blade_pitch, blade_pitch))
             #collective = blade_pitch / args.swash_pitch_gain
-            #applied_thrust = 2.0 * args.thrust_coefficient * rotor_speed_actual**2 * blade_pitch / args.nominal_blade_pitch
+            #applied_thrust = 2.0 * args.thrust_coefficient * rotor_speed_actual**2 * blade_pitch / args.nominal_blade_pitch    
 
-            roll_torque = max(-args.max_attitude_torque, min(args.max_attitude_torque, -args.roll_kp * roll - args.roll_kd * roll_rate))
-            pitch_torque = max(-args.max_attitude_torque, min(args.max_attitude_torque, -args.pitch_kp * pitch - args.pitch_kd * pitch_rate))
-            yaw_error = math.atan2(math.sin(target_yaw - yaw), math.cos(target_yaw - yaw))
+            roll_error = target_roll - roll
+            roll_torque = args.roll_kp * roll_error - args.roll_kd * roll_rate
+            # roll_torque = max(-args.max_attitude_torque, min(args.max_attitude_torque, args.roll_kp * (math.radians(target_roll) - roll) - args.roll_kd * roll_rate))
+            
+            pitch_error = target_pitch - pitch
+            pitch_torque = args.pitch_kp * pitch_error - args.pitch_kd * pitch_rate
+            #pitch_torque = max(-args.max_attitude_torque, min(args.max_attitude_torque, args.pitch_kp * (math.radians(target_pitch) - pitch) - args.pitch_kd * pitch_rate))
+
+            yaw_error = math.radians(target_yaw) - yaw
+            yaw_error = math.atan2(math.sin(yaw_error), math.cos(yaw_error))  # shortest way round
             yaw_torque = max(-15.0, min(15.0, args.yaw_kp * yaw_error - args.yaw_kd * yaw_rate))
 
-    
             #-------------------------------------------------------------
             # Swash plate mixing 
             fz_front = 0.5 * target_thrust + (pitch_torque / wheel_base)
@@ -250,6 +312,9 @@ def main():
             blade_pitch_f = fz_front * args.nominal_blade_pitch / (args.thrust_coefficient * args.rho * rotor_disk_area * rotor_speed_actual**2)
             blade_pitch_f = max(0.0,min(max_blade_pitch,blade_pitch_f))
             blade_pitch_r = max(0.0,min(max_blade_pitch,blade_pitch_r))
+
+
+            # TODO: Add air density args.thrust_coefficient * (density(rho) * A(area of rotor disk)) * rotor_speed_actual**2 * blade_pitch_i / args.nominal_blade_pitch
             
             # With air density 
             applied_fz_r = args.thrust_coefficient * args.rho * rotor_disk_area * rotor_speed_actual**2 * blade_pitch_r / args.nominal_blade_pitch
@@ -281,14 +346,13 @@ def main():
             #-------------------------------------------------------------
 
 
-           """
+            #------------------------------------------------------------------------------------------
             # Normal Forces 
             #force = rotate_body_vector((0.0, 0.0, applied_thrust), orientation)
             #torque = rotate_body_vector((roll_torque, pitch_torque, 0.0), orientation)
             #command = (rotor_speed, *force, *torque, collective, roll_swash, pitch_swash, blade_pitch)
-            bridge.stdin.write(" ".join(f"{v:.8f}" for v in command) + "\n")
-            bridge.stdin.flush()
-           """
+            #------------------------------------------------------------------------------------------
+
 
             #------------------------------------------------------------------------------------------
             # Swash mixing forces
@@ -301,7 +365,7 @@ def main():
 
 
             if cycle_start - last_report >= 1.0:
-                print(f"z={z:5.2f} m vz={vz:+5.2f} m/s targetT={target_thrust:6.1f} N yaw={math.degrees(yaw):+5.1f}roll={math.degrees(roll):+5.1f} deg pitch={math.degrees(pitch):+5.1f} deg", flush=True)
+                print(f"z={z:5.2f} m vz={vz:+5.2f} m/s targetT={target_thrust:6.1f} N yaw={math.degrees(yaw):+5.1f} deg roll={math.degrees(roll):+5.1f} deg pitch={math.degrees(pitch):+5.1f} deg", flush=True)
                 last_report = cycle_start
             time.sleep(max(0.0, dt_nominal - (time.monotonic() - cycle_start)))
     except KeyboardInterrupt:
@@ -310,6 +374,7 @@ def main():
         print(f"Controller error: {exc}", file=sys.stderr)
         return 2
     finally:
+        keyboard.__exit__()
         if bridge.poll() is None:
             try:
                 bridge.stdin.write("0 0 0 0 0 0 0 0 0 0 0\n")
